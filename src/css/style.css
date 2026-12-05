@@ -22,3 +22,11 @@ a { color: var(--color-accent); }
 }
 
 button { min-height: var(--tap-min); border-radius: var(--radius-button); }
+
+
+#iss-map {
+    height: 60vh;
+    min-height: 320px;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--color-border);
+}
