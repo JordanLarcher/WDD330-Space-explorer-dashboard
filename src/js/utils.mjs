@@ -135,3 +135,44 @@ export function startCountdowns(root = document) {
     tick();
     countdownTimer = setInterval(tick, 1000);
 }
+
+// --- Loading and error render states ----
+
+export function showLoading(container, label = "Loading..."){
+    container.setAttribute("aria-busy", "true");
+    container.innerHTML = 
+    `
+    <div class="skeleton" role="status">
+        <span class="visually-hidden">${escapeHTML(label)}</span>
+    </div>`;
+}
+
+
+export function showError(container, error, onRetry ) {
+    container.removeAttribute("aria-busy");
+    const source = error.source ?? "the server";
+    container.innerHTML =
+    `
+    <div class="error-state" role="alert">
+        <h3>Couldn't reach ${escapeHTML(source)}</h3>
+        <p>${escapeHTML(error.message)}</p>
+        <button type="button" class="button">Try again</button>
+    </div>`;
+
+    container.querySelector(".button").addEventListener("click", onRetry);
+}
+
+
+
+// Loading -> fetch -> render -> error -> retry ... 
+
+export async function loadInto(container, load, render, label) {
+    showLoading(container, label);
+    try {
+        const data = await load();
+        container.removeAttribute("aria-busy");
+        render(data);
+    } catch(e){
+        showError(container, e, () => loadInto(container, load, render, label));
+    }
+}
