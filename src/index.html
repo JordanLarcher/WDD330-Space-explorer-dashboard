@@ -15,9 +15,58 @@
 </head>
 <body>
     <header id="main-header"></header>
-    <main>
-        <h1>ISS Tracker</h1>
-        <div id="iss-map"></div>
+    <main class="container stack">
+        <div class="page-title">
+            <p class="eyebrow" id="today">[]</p>
+            <h1>Today in space</h1>
+        </div>
+
+        <section id="apod-card" class="card apod-card" aria-labelledby="apod-h">
+            <div class="apod-card-media" aria-hidden="true"></div>
+            <div class="apod-card-body">
+                <span class="badge">Astronomy Picture of the Day</span>
+                <h2 id="apod-h">[]</h2>
+                <p class="clamp-4"></p>
+                <p class="apod-credit">Credit:</p>
+                <div class="actions">
+                    <button class="button" type="button">Save to favorites</button>
+                    <a class="button button--ghost" href="/apod/">Browse Archive</a>
+                </div>
+            </div>
+        </section>
+        <section id="iss" class="card stack" aria-labelledby="iss-h">
+            <h2 class="iss-h">ISS Live Tracker</h2>
+            <div class="iss-layout">
+                <div class="iss-map"></div>
+                <div id="iss-stats" class="stat-grid">
+                    <div class="stat">
+                        <p class="muted">Latitude</p>
+                        <p class="stat-value">[lat]°</p>
+                    </div>
+                    <div class="stat">
+                        <p class="muted">Longitude</p>
+                        <p class="stat-value">[lon]°</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="stack" aria-labelledby="launch-h">
+            <div class="section-head">
+            <h2 id="launch-h">Upcoming launches</h2>
+            <a href="/launches/">All launches →</a>
+            </div>
+            <div id="launch-cards" class="launch-grid">
+            <a class="launch-card" href="/launches/">
+                <div class="launch-card-top">
+                <span class="badge badge--muted">[Agency]</span>
+                <span class="muted">[Sat 21:40]</span>
+                </div>
+                <h3>[Mission name]</h3>
+                <p class="muted">[Rocket] · [Launch pad]</p>
+                <p class="countdown">T−0d 09:30:00</p>
+            </a>
+            </div>
+        </section>
     </main>
 
     <footer id="main-footer"></footer>

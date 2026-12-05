@@ -1,8 +1,8 @@
 export function qs(selector, parent = document) {
     return parent.querySelector(selector);
-} 
+}
 
-export function escapeHTML(value =""){
+export function escapedHTML(value = "") {
     const map = {
         '&': '&amp;',
         '<': '&lt;',
@@ -19,26 +19,26 @@ export function renderWithTemplate(html, parent, callback) {
     if (callback) callback();
 }
 
-export function renderListWithTemplate(templateFn, parent, list, position = "afterbegin", clear=true) {
+export function renderListWithTemplate(templateFn, parent, list, position = "afterbegin", clear = true) {
     if (clear) parent.innerHTML = "";
     parent.insertAdjacentHTML(position, list.map(templateFn).join(""));
 }
 
 // ---- Local Storage ----
 
-export function getLocalStorage(key, fallback = null){
+export function getLocalStorage(key, fallback = null) {
     try {
         const value = localStorage.getItem(key);
         return value !== null ? JSON.parse(value) : fallback;
-    }catch(e){
+    } catch (e) {
         return fallback; // blocked storage or JSON parse error
     }
 }
 
-export function setLocalStorage(key, value){
+export function setLocalStorage(key, value) {
     try {
         localStorage.setItem(key, JSON.stringify(value));
-    }catch(e) {
+    } catch (e) {
         console.error("Error setting local storage item:", e);
     }
 }
@@ -46,7 +46,7 @@ export function setLocalStorage(key, value){
 
 // --- URL Handling ---
 
-export function getParam(name){
+export function getParam(name) {
     return new URLSearchParams(window.location.search).get(name);
 }
 
@@ -54,18 +54,18 @@ export function getParam(name){
 // ---- Header and Footer ----
 async function loadTemplate(path) {
     const response = await fetch(path);
-    if (!response.ok) throw new Error(`Failed to load template: ${response.status}`); 
+    if (!response.ok) throw new Error(`Failed to load template: ${response.status}`);
     return await response.text();
 }
 
-function markCurrentPage(){
+function markCurrentPage() {
     const imHere = window.location.pathname;
-    document.querySelectorAll("#main-header nav a").forEach( (link) => {
-        if(link.pathname === imHere) link.setAttribute("aria-current", "page");
-    }) 
+    document.querySelectorAll("#main-header nav a").forEach((link) => {
+        if (link.pathname === imHere) link.setAttribute("aria-current", "page");
+    })
 }
 
-export async function loadHeaderFooter(){
+export async function loadHeaderFooter() {
     const [header, footer] = await Promise.all([
         loadTemplate("partials/header.html"),
         loadTemplate("partials/footer.html")
@@ -127,10 +127,10 @@ let countdownTimer;
 export function startCountdowns(root = document) {
     clearInterval(countdownTimer);
     const tick = () => {
-    const now = Date.now();
-    root.querySelectorAll("[data-countdown]").forEach((el) => {
-        el.textContent = formatCountdown(el.dataset.countdown, now);
-    });
+        const now = Date.now();
+        root.querySelectorAll("[data-countdown]").forEach((el) => {
+            el.textContent = formatCountdown(el.dataset.countdown, now);
+        });
     };
     tick();
     countdownTimer = setInterval(tick, 1000);
@@ -138,21 +138,21 @@ export function startCountdowns(root = document) {
 
 // --- Loading and error render states ----
 
-export function showLoading(container, label = "Loading..."){
+export function showLoading(container, label = "Loading...") {
     container.setAttribute("aria-busy", "true");
-    container.innerHTML = 
-    `
+    container.innerHTML =
+        `
     <div class="skeleton" role="status">
         <span class="visually-hidden">${escapeHTML(label)}</span>
     </div>`;
 }
 
 
-export function showError(container, error, onRetry ) {
+export function showError(container, error, onRetry) {
     container.removeAttribute("aria-busy");
     const source = error.source ?? "the server";
     container.innerHTML =
-    `
+        `
     <div class="error-state" role="alert">
         <h3>Couldn't reach ${escapeHTML(source)}</h3>
         <p>${escapeHTML(error.message)}</p>
@@ -172,7 +172,7 @@ export async function loadInto(container, load, render, label) {
         const data = await load();
         container.removeAttribute("aria-busy");
         render(data);
-    } catch(e){
+    } catch (e) {
         showError(container, e, () => loadInto(container, load, render, label));
     }
 }

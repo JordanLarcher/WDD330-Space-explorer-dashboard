@@ -1,16 +1,18 @@
-import { loadHeaderFooter } from "./utils.mjs";
+import { loadHeaderFooter, formatDate, qs, toISODate } from "./utils.mjs";
+import { getApod } from "./ExternalServices.mjs";
+import { apodCardTemplate } from "./ApodView.mjs";
+
 loadHeaderFooter();
 
-const key = import.meta.env.VITE_NASA_API_KEY;
-console.log(key);
 
-const response = await fetch(
-  `https://api.nasa.gov/planetary/apod?api_key=${key}&thumbs=true`
-);
+qs("#today").textContent = formatDate(toISODate(new Date()), {
+  weekday: "long",
+  month: "long",
+  day: "numeric"
+});
 
-if (!response.ok){
-    throw new Error(`HTTP error! status: ${response.status}`);
-}
 
-const apod = await response.json();
-console.log(apod.title, apod.media_type);
+const apodBox = qs("#apod-card");
+getApod.then((apod) => {
+  apodBox.innerHTML = apodCardTemplate(apod);
+});
