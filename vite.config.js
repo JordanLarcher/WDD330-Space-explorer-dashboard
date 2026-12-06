@@ -19,4 +19,9 @@ export default defineConfig({
       },
     },
   },
+  preview: {
+    host: '0.0.0.0',                       // listen on all interfaces, not just localhost
+    port: Number(process.env.PORT) || 4173, // Render provides PORT
+    allowedHosts: ['wdd330-space-explorer-dashboard.onrender.com'],
+  },
 });
