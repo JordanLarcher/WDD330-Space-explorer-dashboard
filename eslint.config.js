@@ -13,4 +13,3 @@ export default [
   },
   prettier,
 ];
-Concept: li

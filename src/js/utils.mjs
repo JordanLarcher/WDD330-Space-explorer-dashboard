@@ -2,7 +2,7 @@ export function qs(selector, parent = document) {
     return parent.querySelector(selector);
 }
 
-export function escapedHTML(value = "") {
+export function escapeHTML(value = "") {
     const map = {
         '&': '&amp;',
         '<': '&lt;',
@@ -11,6 +11,11 @@ export function escapedHTML(value = "") {
         "'": '&#39;'
     };
     return String(value).replace(/[&<>"']/g, char => map[char]);
+}
+
+export function stripHTML(html = "") {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    return (doc.body.textContent || "").replace(/^Explanation:\s*/i, "").trim();
 }
 
 
@@ -30,7 +35,7 @@ export function getLocalStorage(key, fallback = null) {
     try {
         const value = localStorage.getItem(key);
         return value !== null ? JSON.parse(value) : fallback;
-    } catch (e) {
+    } catch{
         return fallback; // blocked storage or JSON parse error
     }
 }
@@ -61,14 +66,14 @@ async function loadTemplate(path) {
 function markCurrentPage() {
     const imHere = window.location.pathname;
     document.querySelectorAll("#main-header nav a").forEach((link) => {
-        if (link.pathname === imHere) link.setAttribute("aria-current", "page");
+        if (link.getAttribute("href") === imHere) link.setAttribute("aria-current", "page");
     })
 }
 
 export async function loadHeaderFooter() {
     const [header, footer] = await Promise.all([
-        loadTemplate("partials/header.html"),
-        loadTemplate("partials/footer.html")
+        loadTemplate("/partials/header.html"),
+        loadTemplate("/partials/footer.html")
     ]);
     renderWithTemplate(header, qs("#main-header"), markCurrentPage);
     renderWithTemplate(footer, qs("#main-footer"));

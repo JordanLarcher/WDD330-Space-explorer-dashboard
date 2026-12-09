@@ -1,18 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ISS Tracker | Space Explorer</title>
+    <title>Space Explorer | Today in space</title>
     <meta name="description" content="Live position of the International Space Station.">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <!-- Google Fonts links from Task 3 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
     <link rel="stylesheet" href="/css/style.css">
     <script type="module" src="/js/main.js"></script>
 </head>
+
 <body>
     <header id="main-header"></header>
     <main class="container stack">
@@ -21,54 +24,30 @@
             <h1>Today in space</h1>
         </div>
 
-        <section id="apod-card" class="card apod-card" aria-labelledby="apod-h">
-            <div class="apod-card-media" aria-hidden="true"></div>
-            <div class="apod-card-body">
-                <span class="badge">Astronomy Picture of the Day</span>
-                <h2 id="apod-h">[]</h2>
-                <p class="clamp-4"></p>
-                <p class="apod-credit">Credit:</p>
+        <section id="apod-card" class="card apod-card" aria-labelledby="apod-h"></section>
+        <section id="iss" class="card stack" aria-labelledby="iss-h">
+            <div class="section-head">
+                <h2 id="iss-h">ISS live tracker</h2>
                 <div class="actions">
-                    <button class="button" type="button">Save to favorites</button>
-                    <a class="button button--ghost" href="/apod/">Browse Archive</a>
+                    <span class="live-badge" id="iss-status" data-state="live">Live · updates every 5 s</span>
+                    <label class="toggle"><input type="checkbox" id="iss-follow" checked> Follow ISS</label>
                 </div>
             </div>
-        </section>
-        <section id="iss" class="card stack" aria-labelledby="iss-h">
-            <h2 class="iss-h">ISS Live Tracker</h2>
             <div class="iss-layout">
-                <div class="iss-map"></div>
-                <div id="iss-stats" class="stat-grid">
-                    <div class="stat">
-                        <p class="muted">Latitude</p>
-                        <p class="stat-value">[lat]°</p>
-                    </div>
-                    <div class="stat">
-                        <p class="muted">Longitude</p>
-                        <p class="stat-value">[lon]°</p>
-                    </div>
-                </div>
+                <div id="iss-map" role="region" aria-label="Map showing the ISS position and its ground track"></div>
+                <div id="iss-stats" class="stat-grid"></div>
             </div>
         </section>
         <section class="stack" aria-labelledby="launch-h">
             <div class="section-head">
-            <h2 id="launch-h">Upcoming launches</h2>
-            <a href="/launches/">All launches →</a>
+                <h2 id="launch-h">Upcoming launches</h2>
+                <a href="/launches/">All launches →</a>
             </div>
-            <div id="launch-cards" class="launch-grid">
-            <a class="launch-card" href="/launches/">
-                <div class="launch-card-top">
-                <span class="badge badge--muted">[Agency]</span>
-                <span class="muted">[Sat 21:40]</span>
-                </div>
-                <h3>[Mission name]</h3>
-                <p class="muted">[Rocket] · [Launch pad]</p>
-                <p class="countdown">T−0d 09:30:00</p>
-            </a>
-            </div>
+            <div id="launch-cards" class="launch-grid"></div>
         </section>
     </main>
 
     <footer id="main-footer"></footer>
 </body>
+
 </html>

@@ -1,7 +1,7 @@
 import { getLocalStorage, setLocalStorage } from './utils.mjs';
 
 const NASA_KEY = import.meta.env.VITE_NASA_API_KEY || "DEMO_KEY";
-const APOD_URL = "https://api.nasa.gov/planetary/apod";
+const APOD_URL = "https://science.nasa.gov/wp-json/wp/v2/apod-basic";
 const ISS_URL = "https://api.wheretheiss.at/v1/satellites/25544";
 
 
@@ -24,7 +24,7 @@ async function getJSON(url, source) {
     let response;
     try{
         response = await fetch(url);
-    }catch(e){
+    }catch{
         throw new ApiError("Check your internet connection and try again.", 0, source);
     }
 
@@ -43,10 +43,11 @@ async function getJSON(url, source) {
 
 // ---- NASA APOD ----
 
-export function getApod(date) {
-    const params = new URLSearchParams({ api_key: NASA_KEY, thumbs: true });
+export async function getApod(date) {
+    const params = new URLSearchParams({ api_key: NASA_KEY });
     if (date) params.set("date", date);
-    return getJSON(`${APOD_URL}?${params.toString()}`, "NASA");
+    const data = await getJSON(`${APOD_URL}?${params.toString()}`, "NASA");
+    return data[0];
 }
 
 
@@ -59,8 +60,8 @@ export function getApodRange(startDate, endDate) {
 
 // --- ISS Location ---
 
-export function getIssLocation(){
-    return getJSON(ISS_URL, "the ISS location tracker");
+export async function getIssLocation(){
+    return await getJSON(ISS_URL, "the ISS location tracker");
 }
 
 // ---------- Launch Library 2 (cached: ~15 requests/hour anonymous) ----------
@@ -75,8 +76,9 @@ export async function getUpcomingLaunches() {
         const data = await getJSON(`${LL2_URL}/launches/upcoming/?limit=20&ordering=net`, "Launch Library");
         setLocalStorage(LAUNCH_CACHE_KEY, { savedAt: Date.now(), results: data.results });
         return data.results;
-    }catch(e){
-        throw new ApiError("Failed to fetch upcoming launches.", 0, "Launch Library 2");
+    }catch(error){
+        if (cached) return cached.results;
+        throw error;
     }
 
 }

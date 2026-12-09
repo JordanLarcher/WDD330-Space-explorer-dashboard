@@ -1,37 +1,43 @@
-import { escapedHTML, formatDate, loadInto } from "./utils.mjs";
+import { escapeHTML, stripHTML, formatDate, loadInto } from "./utils.mjs";
 
 import { getApod } from "./ExternalServices.mjs";
 
+function getYouTubeEmbedUrl(apod) {
+    const source = `${apod.url ?? ""} ${apod.explanation ?? ""} ${apod.basic_html ?? ""}`;
+    const match = source.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([\w-]{11})/);
+    return match ? `https://www.youtube.com/embed/${match[1]}` : null;
+}
 
-export function apodPageUrl(date){
-    return `https://apod.nasa.gov/apod/ap${date.slice(2).replaceAll("-", "")}.html`;
+export function apodPageUrl(apod){
+    return apod.permalink || `https://apod.nasa.gov/apod/ap${apod.date.slice(2).replaceAll("-", "")}.html`;
 }
 
 export function apodThumbnail(apod) {
-    return apod.media_type === "video" ? apod.thumbnail_url : apod.url;
+    return apod.hdurl || apod.url;
 }
 
 
 export function apodMediaTemplate(apod){
-    const title = escapedHTML(apod.title);
-    const url = escapedHTML(apod.url);
-
-    if(apod.media === "image") {
-        return `<img class="apod-media" src="${url}" alt="${title}">`;
+    const title = escapeHTML(apod.title);
+    const url = escapeHTML(apod.url);
+    const imgUrl = escapeHTML(apod.hdurl || apod.url)
+    const videoUrl = getYouTubeEmbedUrl(apod)
+    if(apod.media_type === "image") {
+        return `<img class="apod-media" src="${imgUrl}" alt="${title}">`;
     }
-    if(apod.media === "video" && /\.mp4($|\?)/i.test(apod.url ?? "")) {
+    if(apod.media_type === "video" && /\.mp4($|\?)/i.test(apod.url ?? "")) {
         return `<video class="apod-media" src="${url}" controls preload="metadata"></video>`;
     }
-    if(apod.media === "video") {
+    if(apod.media_type === "video" && videoUrl) {
         return `
             <div class="apod-media apod-media--video">
-                <iframe src="${url}" title="${title}" allow="fullscreen; picture-in-picture" loading="lazy"></iframe>
+                <iframe src="${videoUrl}" title="${title}" allow="fullscreen; picture-in-picture" loading="lazy"></iframe>
             </div>`;
     }
     return `
         <div class="apod-media apod-media--other">
         <p>This APOD can't be shown here.</p>
-        <a href="${apodPageUrl(apod.date)}" target="_blank" rel="noopener">See it on NASA's site</a>
+        <a href="${apodPageUrl(apod)}" target="_blank" rel="noopener">See it on NASA's site</a>
         </div>`;
 
 }
@@ -55,7 +61,7 @@ export function apodDetailTemplate(apod) {
         <p class="eyebrow">${formatDate(apod.date)}</p>
         <h2>${escapeHTML(apod.title)}</h2>
         ${creditTemplate(apod)}
-        <p>${escapeHTML(apod.explanation)}</p>
+        <p>${escapeHTML(stripHTML(apod.explanation))}</p>
         <div class="actions">
             <button type="button" class="button" data-favorite="${apod.date}" aria-pressed="false">Save to favorites</button>
             ${hdLink}
@@ -76,7 +82,7 @@ export function apodCardTemplate(apod) {
     <div class="apod-card-body">
         <span class="badge">${badge}</span>
         <h2 id="apod-h">${escapeHTML(apod.title)}</h2>
-        <p class="clamp-4">${escapeHTML(apod.explanation)}</p>
+        <p class="clamp-4">${escapeHTML(stripHTML(apod.explanation))}</p>
         ${creditTemplate(apod)}
         <div class="actions">
         <button type="button" class="button" data-favorite="${apod.date}" aria-pressed="false">Save to favorites</button>
