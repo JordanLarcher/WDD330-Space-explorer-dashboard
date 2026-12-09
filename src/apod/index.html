@@ -1,25 +1,48 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ISS Tracker | Space Explorer</title>
-    <meta name="description" content="Live position of the International Space Station.">
+    <title>APOD | Space Explorer</title>
+    <meta name="description" content="NASA's Astronomy Picture of the Day and its archive since 1995.">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <!-- Google Fonts links from Task 3 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
     <link rel="stylesheet" href="/css/style.css">
-    <script type="module" src="/js/iss.js"></script>
+    <script type="module" src="/js/apod.js"></script>
 </head>
+
 <body>
     <header id="main-header"></header>
-    <main>
-        <h1>ISS Tracker</h1>
-        <div id="iss-map"></div>
-    </main>
+    <main class="container stack">
+        <div class="section-head">
+            <h1>Astronomy Picture of the Day</h1>
+            <label class="date-field">
+                Pick a date
+                <input type="date" id="apod-date">
+            </label>
+        </div>
 
+        <section id="apod" class="card" aria-live="polite" aria-label="Selected picture"></section>
+
+        <section id="apod-archive" class="stack" aria-labelledby="archive-h">
+            <div class="section-head">
+                <div>
+                    <h2 id="archive-h">Archive</h2>
+                    <p class="muted archive-range" data-range></p>
+                </div>
+                <div class="actions">
+                    <button type="button" class="button button--ghost" data-action="newer">← Newer</button>
+                    <button type="button" class="button button--ghost" data-action="older">Older →</button>
+                </div>
+            </div>
+            <div class="archive-grid" data-grid></div>
+        </section>
+    </main>
     <footer id="main-footer"></footer>
 </body>
+
 </html>

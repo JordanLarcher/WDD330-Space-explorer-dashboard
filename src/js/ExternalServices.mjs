@@ -1,13 +1,13 @@
-import { getLocalStorage, setLocalStorage } from './utils.mjs';
+import { getLocalStorage, setLocalStorage, daysBetween } from './utils.mjs';
 
-const NASA_KEY = import.meta.env.VITE_NASA_API_KEY || "DEMO_KEY";
+export const APOD_PER_PAGE = 25;
 const APOD_URL = "https://science.nasa.gov/wp-json/wp/v2/apod-basic";
 const ISS_URL = "https://api.wheretheiss.at/v1/satellites/25544";
 
 
 const LL2_URL = import.meta.env.DEV
-  ? "https://lldev.thespacedevs.com/2.3.0"
-  : "https://ll.thespacedevs.com/2.3.0";
+    ? "https://lldev.thespacedevs.com/2.3.0"
+    : "https://ll.thespacedevs.com/2.3.0";
 
 
 export class ApiError extends Error {
@@ -22,18 +22,18 @@ export class ApiError extends Error {
 
 async function getJSON(url, source) {
     let response;
-    try{
+    try {
         response = await fetch(url);
-    }catch{
+    } catch {
         throw new ApiError("Check your internet connection and try again.", 0, source);
     }
 
 
     if (!response.ok) {
-        const message = 
-        response.status === 429
-        ? "Too many requests. Please wait a few seconds and try again."
-        : `The request failed with status ${response.status}. Please try again later.`;
+        const message =
+            response.status === 429
+                ? "Too many requests. Please wait a few seconds and try again."
+                : `The request failed with status ${response.status}. Please try again later.`;
         throw new ApiError(message, response.status, source);
     }
 
@@ -42,25 +42,42 @@ async function getJSON(url, source) {
 
 
 // ---- NASA APOD ----
-
-export async function getApod(date) {
-    const params = new URLSearchParams({ api_key: NASA_KEY });
-    if (date) params.set("date", date);
-    const data = await getJSON(`${APOD_URL}?${params.toString()}`, "NASA");
-    return data[0];
+const apodPages = new Map();
+export async function getApod() {
+    const [latest] = await getJSON(`${APOD_URL}?per_page=1`, "NASA");
+    return latest;
 }
 
-
-export function getApodRange(startDate, endDate) {
-    const params = new URLSearchParams({ api_key: NASA_KEY, thumbs: true, start_date: startDate, end_date: endDate });
-    return getJSON(`${APOD_URL}?${params.toString()}`, "NASA");
+export async function getApodPage(page = 1) {
+    if (apodPages.has(page)) return apodPages.get(page);
+    const params = new URLSearchParams({ page, per_page: APOD_PER_PAGE });
+    const items = await getJSON(`${APOD_URL}?${params}`, "NASA");
+    apodPages.set(page, items);
+    return items;
 }
 
-
-
+export async function getApodByDate(date, latestDate) {
+    let page = Math.floor(daysBetween(date, latestDate) / APOD_PER_PAGE) + 1;
+    for (let tries = 0; tries < 6 && page >= 1; tries += 1) {
+        let items;
+        try {
+            items = await getApodPage(page);
+        } catch (error) {
+            if (error.status === 400 && page > 1) { page -= 1; continue; } // past the last page
+            throw error;
+        }
+        const hit = items.find((apod) => apod.date === date);
+        if (hit) return { apod: hit, page };
+        if (!items.length) break;
+        if (date > items[0].date) page -= 1; // the day is newer than this page
+        else if (date < items.at(-1).date) page += 1; // the day is older than this page
+        else break; // inside this page's range but missing: no APOD that day
+    }
+    throw new ApiError(`There is no APOD for ${date}. Try another day.`, 404, "the APOD archive");
+}
 // --- ISS Location ---
 
-export async function getIssLocation(){
+export async function getIssLocation() {
     return await getJSON(ISS_URL, "the ISS location tracker");
 }
 
@@ -76,7 +93,7 @@ export async function getUpcomingLaunches() {
         const data = await getJSON(`${LL2_URL}/launches/upcoming/?limit=20&ordering=net`, "Launch Library");
         setLocalStorage(LAUNCH_CACHE_KEY, { savedAt: Date.now(), results: data.results });
         return data.results;
-    }catch(error){
+    } catch (error) {
         if (cached) return cached.results;
         throw error;
     }
@@ -90,3 +107,4 @@ export async function getLaunchById(id) {
     if (hit) return hit;
     return getJSON(`${LL2_URL}/launches/${encodeURIComponent(id)}/`, "Launch Library");
 }
+

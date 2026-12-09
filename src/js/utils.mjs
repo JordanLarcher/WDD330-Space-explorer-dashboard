@@ -181,3 +181,7 @@ export async function loadInto(container, load, render, label) {
         showError(container, e, () => loadInto(container, load, render, label));
     }
 }
+
+export function daysBetween(fromIso, toIso) {
+    return Math.round((parseISODate(toIso) - parseISODate(fromIso)) / 86400000);
+}

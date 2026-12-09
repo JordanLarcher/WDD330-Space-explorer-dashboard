@@ -8,27 +8,29 @@ function getYouTubeEmbedUrl(apod) {
     return match ? `https://www.youtube.com/embed/${match[1]}` : null;
 }
 
-export function apodPageUrl(apod){
+export function apodPageUrl(apod) {
     return apod.permalink || `https://apod.nasa.gov/apod/ap${apod.date.slice(2).replaceAll("-", "")}.html`;
 }
 
 export function apodThumbnail(apod) {
     return apod.hdurl || apod.url;
 }
+function altText(apod) {
+    return escapeHTML(apod.alt || apod.title);
+}
 
-
-export function apodMediaTemplate(apod){
+export function apodMediaTemplate(apod) {
     const title = escapeHTML(apod.title);
     const url = escapeHTML(apod.url);
     const imgUrl = escapeHTML(apod.hdurl || apod.url)
     const videoUrl = getYouTubeEmbedUrl(apod)
-    if(apod.media_type === "image") {
-        return `<img class="apod-media" src="${imgUrl}" alt="${title}">`;
+    if (apod.media_type === "image") {
+        return `<img class="apod-media" src="${imgUrl}" alt="${altText(apod)}">`;
     }
-    if(apod.media_type === "video" && /\.mp4($|\?)/i.test(apod.url ?? "")) {
+    if (apod.media_type === "video" && /\.mp4($|\?)/i.test(apod.url ?? "")) {
         return `<video class="apod-media" src="${url}" controls preload="metadata"></video>`;
     }
-    if(apod.media_type === "video" && videoUrl) {
+    if (apod.media_type === "video" && videoUrl) {
         return `
             <div class="apod-media apod-media--video">
                 <iframe src="${videoUrl}" title="${title}" allow="fullscreen; picture-in-picture" loading="lazy"></iframe>
@@ -44,16 +46,16 @@ export function apodMediaTemplate(apod){
 
 
 function creditTemplate(apod) {
-    const credit = apod.copyright?.replace(/\s+/g, " ").trim();
+    const credit = stripHTML(apod.copyright ?? "").replace(/\s+/g, " ");
     return credit ? `<p class="apod-credit">Credit: ${escapeHTML(credit)}</p>` : "";
 }
 
 // Full view for the APOD page
 export function apodDetailTemplate(apod) {
     const hdLink =
-    apod.media_type === "image" && apod.hdurl
-        ? `<a class="button button--ghost" href="${escapeHTML(apod.hdurl)}" target="_blank" rel="noopener">Open HD image</a>`
-        : "";
+        apod.media_type === "image" && apod.hdurl
+            ? `<a class="button button--ghost" href="${escapeHTML(apod.hdurl)}" target="_blank" rel="noopener">Open HD image</a>`
+            : "";
     return `
     <article class="apod-detail">
         ${apodMediaTemplate(apod)}
@@ -74,8 +76,8 @@ export function apodDetailTemplate(apod) {
 export function apodCardTemplate(apod) {
     const thumb = apodThumbnail(apod);
     const picture = thumb
-    ? `<img class="apod-card-media" src="${escapeHTML(thumb)}" alt="${escapeHTML(apod.title)}">`
-    : `<div class="apod-card-media" aria-hidden="true"></div>`;
+        ? `<img class="apod-card-media" src="${escapeHTML(thumb)}" alt="${escapeHTML(apod.title)}">`
+        : `<div class="apod-card-media" aria-hidden="true"></div>`;
     const badge = apod.media_type === "video" ? "Video of the Day" : "Astronomy Picture of the Day";
     return `
     ${picture}
@@ -98,7 +100,7 @@ export default class ApodView {
 
     }
 
-    showDate(date){
+    showDate(date) {
         return loadInto(this.container, () => getApod(date), (apod) => this.render(apod), "Loading the picture of the day...");
     }
 
