@@ -2,6 +2,7 @@ import { loadHeaderFooter, formatDate, qs, toISODate, loadInto, renderListWithTe
 import { getApod, getUpcomingLaunches } from "./ExternalServices.mjs";
 import { apodCardTemplate } from "./ApodView.mjs";
 import { launchCardTemplate } from "./LaunchList.mjs";
+import IssTracker from "./IssTracker.mjs";
 loadHeaderFooter();
 
 
@@ -22,4 +23,13 @@ const launchBox = qs("#launch-cards");
 loadInto(launchBox, getUpcomingLaunches, (launches) => {
   renderListWithTemplate(launchCardTemplate, launchBox, launches.slice(0,3));
   startCountdowns(launchBox);
-}, "Loading launches...")
+}, "Loading launches...");
+
+
+const tracker = new IssTracker({
+  mapId: "iss-map",
+  stats: qs("#iss-stats"),
+  status: qs("#iss-status"),
+  follow: qs("#iss-follow"),
+});
+tracker.init();

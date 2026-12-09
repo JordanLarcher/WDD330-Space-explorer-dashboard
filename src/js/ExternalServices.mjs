@@ -2,12 +2,12 @@ import { getLocalStorage, setLocalStorage } from './utils.mjs';
 
 const NASA_KEY = import.meta.env.VITE_NASA_API_KEY || "DEMO_KEY";
 const APOD_URL = "https://science.nasa.gov/wp-json/wp/v2/apod-basic";
-const ISS_URL = "https://api.wheretheiss.at/v1/satellites/25544";
-
+const ISS_API = "https://api.wheretheiss.at/v1";
+const ISS_ID = 25544; // the ISS's NORAD catalog number
 
 const LL2_URL = import.meta.env.DEV
-  ? "https://lldev.thespacedevs.com/2.3.0"
-  : "https://ll.thespacedevs.com/2.3.0";
+    ? "https://lldev.thespacedevs.com/2.3.0"
+    : "https://ll.thespacedevs.com/2.3.0";
 
 
 export class ApiError extends Error {
@@ -22,18 +22,18 @@ export class ApiError extends Error {
 
 async function getJSON(url, source) {
     let response;
-    try{
+    try {
         response = await fetch(url);
-    }catch{
+    } catch {
         throw new ApiError("Check your internet connection and try again.", 0, source);
     }
 
 
     if (!response.ok) {
-        const message = 
-        response.status === 429
-        ? "Too many requests. Please wait a few seconds and try again."
-        : `The request failed with status ${response.status}. Please try again later.`;
+        const message =
+            response.status === 429
+                ? "Too many requests. Please wait a few seconds and try again."
+                : `The request failed with status ${response.status}. Please try again later.`;
         throw new ApiError(message, response.status, source);
     }
 
@@ -58,10 +58,22 @@ export function getApodRange(startDate, endDate) {
 
 
 
-// --- ISS Location ---
+// ---------- ISS (Where the ISS at? ~1 request/second allowed) ----------
+export function getIssPosition() {
+    return getJSON(`${ISS_API}/satellites/${ISS_ID}`, "the ISS tracker");
+}
 
-export async function getIssLocation(){
-    return await getJSON(ISS_URL, "the ISS location tracker");
+// Up to 10 past (or future) positions in one request; timestamps in Unix seconds
+export function getIssPositions(timestamps) {
+    return getJSON(
+        `${ISS_API}/satellites/${ISS_ID}/positions?timestamps=${timestamps.join(",")}`,
+        "the ISS tracker",
+    );
+}
+
+// Which country (if any) is below a point
+export function getCoordinateInfo(latitude, longitude) {
+    return getJSON(`${ISS_API}/coordinates/${latitude},${longitude}`, "the ISS tracker");
 }
 
 // ---------- Launch Library 2 (cached: ~15 requests/hour anonymous) ----------
@@ -76,7 +88,7 @@ export async function getUpcomingLaunches() {
         const data = await getJSON(`${LL2_URL}/launches/upcoming/?limit=20&ordering=net`, "Launch Library");
         setLocalStorage(LAUNCH_CACHE_KEY, { savedAt: Date.now(), results: data.results });
         return data.results;
-    }catch(error){
+    } catch (error) {
         if (cached) return cached.results;
         throw error;
     }

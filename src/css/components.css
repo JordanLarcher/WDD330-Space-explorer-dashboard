@@ -351,3 +351,103 @@ main.container {
 .launch-grid>.error-state {
     grid-column: 1 / -1;
 }
+
+
+/* ---------- Part 3: ISS tracker ---------- */
+.live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-success);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.live-badge::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.live-badge[data-state="reconnecting"] {
+    color: var(--color-warning);
+}
+
+.toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--tap-min);
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+
+.toggle input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--color-accent);
+}
+
+/* Dark map: invert the light OpenStreetMap tiles, keep natural hues */
+#iss-map {
+    background: #0D1322;
+}
+
+#iss-map .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
+}
+
+#iss-map .leaflet-control-attribution {
+    background: rgb(10 14 26 / 0.8);
+    color: var(--color-text-muted);
+}
+
+#iss-map .leaflet-control-attribution a {
+    color: var(--color-accent);
+}
+
+#iss-map .leaflet-bar a {
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    border-color: var(--color-border-strong);
+}
+
+
+.stat-grid>.skeleton,
+.stat-grid>.error-state {
+    grid-column: 1 / -1;
+}
+
+/* The ISS marker */
+.iss-dot {
+    display: block;
+    margin: 8px;
+    /* 28 px icon box - 12 px dot = 8 px on each side */
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 6px rgb(125 211 252 / 0.25);
+    animation: iss-pulse 2s ease-out infinite;
+}
+
+@keyframes iss-pulse {
+    from {
+        box-shadow: 0 0 0 0 rgb(125 211 252 / 0.5);
+    }
+
+    to {
+        box-shadow: 0 0 0 14px rgb(125 211 252 / 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .iss-dot {
+        animation: none;
+    }
+}

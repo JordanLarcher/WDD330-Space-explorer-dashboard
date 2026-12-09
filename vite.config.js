@@ -11,7 +11,6 @@ export default defineConfig({
       input: {
         main: resolve(root, "index.html"),
         apod: resolve(root, "apod/index.html"),
-        iss: resolve(root, "iss/index.html"),
         launches: resolve(root, "launches/index.html"),
         launch: resolve(root, "launch/index.html"),
         favorites: resolve(root, "favorites/index.html"),
