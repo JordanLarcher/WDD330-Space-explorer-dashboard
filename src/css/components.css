@@ -40,9 +40,10 @@ main.container {
 .eyebrow {
     margin: 0;
     color: var(--color-accent);
+    font-family: var(--font-data);
     font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    font-weight: 500;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
 }
 
@@ -85,7 +86,7 @@ main.container {
     align-self: flex-start;
     padding: 3px 10px;
     border-radius: 999px;
-    background: #0e2a3a;
+    background: var(--color-accent-tint);
     color: var(--color-accent);
     font-size: 12px;
     font-weight: 600;
@@ -109,7 +110,7 @@ main.container {
     height: 100%;
     min-height: 320px;
     object-fit: cover;
-    background: #060912;
+    background: var(--color-media-bg);
 }
 
 .apod-card-body {
@@ -170,7 +171,7 @@ main.container {
 }
 
 .stat-value {
-    font-family: var(--font-heading);
+    font-family: var(--font-data);
     font-size: 20px;
     font-weight: 600;
 }
@@ -211,7 +212,7 @@ main.container {
 }
 
 .countdown {
-    font-family: var(--font-heading);
+    font-family: var(--font-data);
     font-size: 26px;
     font-weight: 600;
     color: var(--color-warning);
@@ -240,8 +241,11 @@ main.container {
     color: var(--color-text);
     text-decoration: none;
     font-family: var(--font-heading);
-    font-weight: 700;
+    font-stretch: var(--heading-stretch);
+    font-weight: 800;
     font-size: 20px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
 }
 
 .brand svg {
@@ -373,7 +377,7 @@ main.container {
     max-height: 70vh;
     object-fit: contain;
     border-radius: 12px;
-    background: #060912;
+    background: var(--color-media-bg);
 }
 
 .apod-media--video {
@@ -411,7 +415,7 @@ main.container {
 .date-field input {
     min-height: var(--tap-min);
     padding: 0 var(--space-3);
-    color-scheme: dark;
+    
     background: var(--color-surface);
     color: var(--color-text);
     border: 1px solid var(--color-border-strong);
@@ -464,12 +468,13 @@ main.container {
 }
 
 .archive-day {
+    font-family: var(--font-data);
     position: absolute;
     left: 8px;
     bottom: 8px;
     padding: 2px 8px;
     border-radius: 6px;
-    background: rgb(10 14 26 / 0.8);
+    background: var(--color-overlay);
     font-size: 13px;
 }
 
@@ -605,7 +610,7 @@ main.container {
 .launch-row-countdown {
     flex: none;
     color: var(--color-warning);
-    font-family: var(--font-heading);
+    font-family: var(--font-data);
     font-variant-numeric: tabular-nums;
 }
 
@@ -623,7 +628,7 @@ main.container {
     width: 100%;
     height: 220px;
     object-fit: cover;
-    background: #060912;
+    background: var(--color-media-bg);
 }
 
 .launch-detail-body {
@@ -712,15 +717,15 @@ main.container {
     height: 200px;
     border-radius: 12px;
     border: 1px solid var(--color-border);
-    background: #0D1322;
+    background: var(--color-map-bg);
 }
 
 .launch-detail .pad-map .leaflet-tile-pane {
-    filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
+    filter: var(--map-filter);
 }
 
 .launch-detail .pad-map .leaflet-control-attribution {
-    background: rgb(10 14 26 / 0.8);
+    background: var(--color-overlay);
     color: var(--color-text-muted);
 }
 
@@ -733,3 +738,37 @@ main.container {
     color: var(--color-text);
     border-color: var(--color-border-strong);
 }
+/* ---------- Part 5: Favorites ---------- */
+/* The star is drawn by CSS from the button's state; "/ ''" hides it from screen readers */
+.button[data-favorite]::before { content: "☆" / ""; font-size: 1.1em; }
+.button[data-favorite][aria-pressed="true"]::before { content: "★" / ""; }
+.button[data-favorite][aria-pressed="true"] {
+  background: transparent; color: var(--color-accent); border-color: var(--color-accent);
+}
+
+.favorites-count { margin: 4px 0 0; }
+.sort-field { display: grid; gap: var(--space-1); color: var(--color-text-secondary); font-size: 13px; }
+.sort-field select {
+  min-height: var(--tap-min); padding: 0 var(--space-3); font: inherit;
+  background: var(--color-surface); color: var(--color-text);
+  border: 1px solid var(--color-border-strong); border-radius: var(--radius-button);
+}
+.favorites-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--space-4); }
+.favorite-card {
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card);
+}
+.favorite-media { position: relative; aspect-ratio: 4 / 3; background: var(--color-raised); }
+.favorite-media img, .favorite-placeholder { width: 100%; height: 100%; object-fit: cover; display: block; }
+.favorite-media .badge { position: absolute; top: 10px; right: 10px; }
+.favorite-body { padding: var(--space-4); display: grid; gap: var(--space-2); }
+.favorite-body h2 { margin: 0; font-size: 18px; }
+.favorites-empty { grid-column: 1 / -1; display: grid; justify-items: center; gap: var(--space-3); padding: 48px var(--space-5); }
+.favorites-empty h2, .favorites-empty p { margin: 0; }
+
+/* ---------- Part 5: theme switch ---------- */
+.header-actions { display: flex; gap: var(--space-2); }
+button.icon-button { background: transparent; padding: 0; cursor: pointer; }
+.icon-moon { display: none; }
+:root[data-theme="light"] .icon-sun { display: none; }
+:root[data-theme="light"] .icon-moon { display: block; }

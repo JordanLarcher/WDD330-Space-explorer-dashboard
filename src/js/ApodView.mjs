@@ -1,3 +1,4 @@
+import { syncFavoriteButtons } from "./Favorites.mjs";
 import { escapeHTML, stripHTML, formatDate, loadInto } from "./utils.mjs";
 
 import { getApod } from "./ExternalServices.mjs";
@@ -108,5 +109,6 @@ export default class ApodView {
     render(apod) {
         this.apod = apod;
         this.container.innerHTML = apodDetailTemplate(apod);
+        syncFavoriteButtons(this.container);
     }
 }

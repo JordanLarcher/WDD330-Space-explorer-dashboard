@@ -70,12 +70,35 @@ function markCurrentPage() {
     })
 }
 
+// ---------- Theme (light / dark) ----------
+// The inline script in each page's <head> sets data-theme before the page paints.
+// This only wires the header button and remembers the choice.
+const THEME_KEY = "se-theme";
+
+export function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    setLocalStorage(THEME_KEY, theme);
+    qs("#theme-toggle")?.setAttribute("aria-pressed", String(theme === "light"));
+}
+
+function initThemeToggle() {
+    const button = qs("#theme-toggle");
+    if (!button) return;
+    button.setAttribute("aria-pressed", String(document.documentElement.dataset.theme === "light"));
+    button.addEventListener("click", () => {
+        setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+    });
+}
+
 export async function loadHeaderFooter() {
     const [header, footer] = await Promise.all([
         loadTemplate("/partials/header.html"),
         loadTemplate("/partials/footer.html")
     ]);
-    renderWithTemplate(header, qs("#main-header"), markCurrentPage);
+    renderWithTemplate(header, qs("#main-header"), () => {
+        markCurrentPage();
+        initThemeToggle();
+    });
     renderWithTemplate(footer, qs("#main-footer"));
 }
 
@@ -184,4 +207,4 @@ export async function loadInto(container, load, render, label) {
 
 export function daysBetween(fromIso, toIso) {
     return Math.round((parseISODate(toIso) - parseISODate(fromIso)) / 86400000);
-}
+}

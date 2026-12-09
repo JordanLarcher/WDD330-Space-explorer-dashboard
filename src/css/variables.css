@@ -1,22 +1,46 @@
 @import "./components.css";
+
+/*
+  Space Explorer – visual identity
+  "Mission control logbook": graphite instead of navy, warm paper-white text,
+  and International Orange (the colour of aerospace hardware and flight suits)
+  as the single accent. Wide Archivo for headings (like stencilled hardware labels),
+  Public Sans for reading (the US government's own typeface: a nod to NASA's public data),
+  IBM Plex Mono for every number that changes: countdowns, coordinates, dates.
+*/
 :root {
+  color-scheme: dark; /* native controls (date picker, scrollbars) match */
+
   /* Surfaces */
-  --color-bg: #0A0E1A;
-  --color-surface: #121829;
-  --color-raised: #151C2E;
-  --color-border: #1E2638;
-  --color-border-strong: #273049;
+  --color-bg: #0F1013;
+  --color-surface: #17191E;
+  --color-raised: #1F2229;
+  --color-border: #262A32;
+  --color-border-strong: #363B45;
+
   /* Text */
-  --color-text: #E6EAF2;
-  --color-text-secondary: #B4BCCD;
-  --color-text-muted: #9AA4B8;
+  --color-text: #ECE7DF;
+  --color-text-secondary: #BEB8AE;
+  --color-text-muted: #948E85;
+
   /* Meaning */
-  --color-accent: #7DD3FC;   /* links, active nav, focus */
-  --color-warning: #FBBF24;  /* countdowns, warnings */
-  --color-success: #86EFAC;  /* live, safe */
+  --color-accent: #FF7043;   /* International Orange: links, active, focus, ISS */
+  --color-warning: #F2C14E;  /* countdowns, warnings */
+  --color-success: #7FD39A;  /* live, go for launch */
+
+  /* Theme-dependent extras */
+  --color-accent-tint: #2E1A13;           /* badge background */
+  --color-media-bg: #08090B;              /* behind images and video */
+  --color-overlay: rgb(15 16 19 / 0.82);  /* labels on top of images and maps */
+  --color-map-bg: #121418;                /* map before its tiles load */
+  --map-filter: invert(1) hue-rotate(180deg) grayscale(0.7) brightness(0.8) contrast(0.95);
+
   /* Type */
-  --font-heading: "Space Grotesk", system-ui, sans-serif;
-  --font-body: "Inter", system-ui, sans-serif;
+  --font-heading: "Archivo", system-ui, sans-serif;
+  --font-body: "Public Sans", system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, monospace;
+  --heading-stretch: 118%; /* Archivo's width axis: wide, like hardware labels */
+
   /* Spacing scale */
   --space-1: 4px;
   --space-2: 8px;
@@ -24,8 +48,30 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  /* Shape and touch */
-  --radius-button: 10px;
-  --radius-card: 16px;
+
+  /* Shape and touch: tighter corners read as instrument panels, not app bubbles */
+  --radius-button: 6px;
+  --radius-card: 10px;
   --tap-min: 44px;
+}
+
+/* Light theme: the same names with light values. Nothing else changes. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #F5F2EC;
+  --color-surface: #FFFFFF;
+  --color-raised: #ECE7DE;
+  --color-border: #DDD6CA;
+  --color-border-strong: #C4BBAD;
+  --color-text: #1C1A17;
+  --color-text-secondary: #46413A;
+  --color-text-muted: #69635A;
+  --color-accent: #B93C0E;
+  --color-warning: #855800;
+  --color-success: #1A6B35;
+  --color-accent-tint: #FBE3D8;
+  --color-media-bg: #E4DED4;
+  --color-overlay: rgb(255 255 255 / 0.88);
+  --color-map-bg: #E8E3DA;
+  --map-filter: grayscale(0.5) sepia(0.15);
 }
