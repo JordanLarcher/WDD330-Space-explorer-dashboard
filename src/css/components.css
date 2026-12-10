@@ -162,7 +162,7 @@ main.container {
 .stat {
     background: var(--color-bg);
     border: 1px solid var(--color-border);
-    border-radius: 12px;
+    border-radius: var(--radius-button);
     padding: 14px 16px;
 }
 
@@ -172,7 +172,8 @@ main.container {
 
 .stat-value {
     font-family: var(--font-data);
-    font-size: 20px;
+    font-size: 18px;
+    overflow-wrap: anywhere;
     font-weight: 600;
 }
 
@@ -858,4 +859,100 @@ button.icon-button {
 
 :root[data-theme="light"] .icon-moon {
     display: block;
+}
+
+/* ---------- ISS live tracker ---------- */
+.live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-success);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.live-badge::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.live-badge[data-state="reconnecting"] {
+    color: var(--color-warning);
+}
+
+.toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--tap-min);
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+
+.toggle input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--color-accent);
+}
+
+.stat-grid > .skeleton,
+.stat-grid > .error-state {
+    grid-column: 1 / -1;
+}
+
+/* Map follows the theme: tokens from variables.css */
+#iss-map {
+    background: var(--color-map-bg);
+}
+
+#iss-map .leaflet-tile-pane {
+    filter: var(--map-filter);
+}
+
+#iss-map .leaflet-control-attribution {
+    background: var(--color-overlay);
+    color: var(--color-text-muted);
+}
+
+#iss-map .leaflet-control-attribution a {
+    color: var(--color-accent);
+}
+
+#iss-map .leaflet-bar a {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border-color: var(--color-border-strong);
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
+}
+
+/* The ISS marker: a pulsing dot in the accent colour */
+.iss-dot {
+    display: block; /* Leaflet sets display:block on the icon box */
+    margin: 8px; /* 28 px icon box - 12 px dot = 8 px on each side */
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-accent) 25%, transparent);
+    animation: iss-pulse 2s ease-out infinite;
+}
+
+@keyframes iss-pulse {
+    from {
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 50%, transparent);
+    }
+    to {
+        box-shadow: 0 0 0 14px color-mix(in srgb, var(--color-accent) 0%, transparent);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .iss-dot {
+        animation: none;
+    }
 }

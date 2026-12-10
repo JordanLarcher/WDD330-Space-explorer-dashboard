@@ -75,10 +75,19 @@ export async function getApodByDate(date, latestDate) {
     }
     throw new ApiError(`There is no APOD for ${date}. Try another day.`, 404, "the APOD archive");
 }
-// --- ISS Location ---
+// ---------- ISS (Where the ISS at? ~1 request/second allowed) ----------
+export function getIssPosition() {
+    return getJSON(ISS_URL, "the ISS tracker");
+}
 
-export async function getIssLocation() {
-    return await getJSON(ISS_URL, "the ISS location tracker");
+// Up to 10 past (or future) positions in one request; timestamps in Unix seconds
+export function getIssPositions(timestamps) {
+    return getJSON(`${ISS_URL}/positions?timestamps=${timestamps.join(",")}`, "the ISS tracker");
+}
+
+// Which country (if any) is below a point
+export function getCoordinateInfo(latitude, longitude) {
+    return getJSON(`https://api.wheretheiss.at/v1/coordinates/${latitude},${longitude}`, "the ISS tracker");
 }
 
 // ---------- Launch Library 2 (cached: ~15 requests/hour anonymous) ----------
